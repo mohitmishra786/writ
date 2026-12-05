@@ -27,8 +27,9 @@ import (
 //     (https://console.groq.com/docs/responses-api) but allows 8K tokens per
 //     minute per model, less than two Studio turns.
 //
-//  0. Claude (native Messages API) when ANTHROPIC_API_KEY is set; Gemini
-//     before NVIDIA when GEMINI_API_KEY is set.
+//  0. Claude (native Messages API) when ANTHROPIC_API_KEY is set, then xAI
+//     Grok (OpenAI-compatible chat completions, not Groq) when XAI_API_KEY
+//     is set. Gemini before NVIDIA when GEMINI_API_KEY is set.
 //
 // A route that is rate limited, times out, or fails moves the turn to the
 // next route. Keys stay on the server.
@@ -66,6 +67,18 @@ func aiRoutes() []aiRoute {
 		for _, m := range envList("STUDIO_AI_ANTHROPIC_MODELS", "claude-haiku-5-5") {
 			routes = append(routes, aiRoute{provider: "anthropic", base: "https://api.anthropic.com/v1", key: key,
 				model: m, claude: true, maxOut: 8192, timeout: 60 * time.Second})
+		}
+	}
+	// xAI Grok. Not Groq (api.groq.com). Chat completions, Bearer auth.
+	// Default base URL and model id grok-4.7 are from docs.x.ai.
+	if key := os.Getenv("XAI_API_KEY"); key != "" {
+		base := strings.TrimRight(os.Getenv("XAI_BASE_URL"), "/")
+		if base == "" {
+			base = "https://api.x.ai/v1"
+		}
+		for _, m := range envList("STUDIO_AI_XAI_MODELS", "grok-4.7") {
+			routes = append(routes, aiRoute{provider: "xai", base: base, key: key,
+				model: m, chat: true, maxOut: 8192, timeout: 60 * time.Second})
 		}
 	}
 	// Gemini through its OpenAI-compatible endpoint
