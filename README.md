@@ -17,6 +17,8 @@ Writ does not stop a model from being fooled by prompt injection. It bounds what
 | API | https://mandate-api-1f5y.onrender.com (`/healthz`, `/v1/audit/verify`) |
 | MCP endpoint | `https://mandate-api-1f5y.onrender.com/mcp/<mandate_id>` |
 
+![Procurement agent: a $146.08 purchase is captured and a $4,800 payee is denied](docs/devpost/gallery/02-agent-buys.jpg)
+
 Code: https://github.com/mohitmishra786/writ (internal names such as `mandated` and the Go module path predate the product name).
 
 The scenario: a café's procurement agent keeps frothing pitchers in stock. The owner signed a mandate for it: $600 a week, $250 per order, co-sign above $200, two allowlisted suppliers. In the console's left sidebar:
