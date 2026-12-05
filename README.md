@@ -53,6 +53,7 @@ Purchases do not simulate delivery, so repeated runs use up the weekly envelope 
 | Groq, `openai/gpt-oss-120b` | The procurement agent: tool calls for stock, market price, supplier discovery, quote negotiation and the purchase proposal. |
 | Groq, `openai/gpt-oss-20b` | Supplier agents write the note explaining their quote; prices are computed in code. |
 | Claude Haiku 5.5 | Powers Clerk, the console's assistant (native Messages API, strict tool schemas, prompt caching). |
+| xAI Grok, `grok-4.7` | Clerk route when `XAI_API_KEY` is set. Chat completions at `https://api.x.ai/v1`. Not Groq. The procurement agent stays on Groq. |
 | Gemini 3.8 Flash, NVIDIA API catalog, Groq | Ordered fallbacks for Clerk when a provider is rate limited or down. |
 | Channel3 | Live product and price benchmark the agent negotiates against. |
 
@@ -166,7 +167,7 @@ VITE_API_BASE=http://localhost:8080 pnpm dev      # http://localhost:3000; set A
 go run ./cmd/mandatectl webhooks ensure https://<api-service>.onrender.com/v1/paypal/webhooks
 ```
 
-Set `CONSOLE_URL` on the API to the console's URL (CORS) and at least one AI key (`ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY` or `GROQ_API_KEY`) for the assistant.
+Set `CONSOLE_URL` on the API to the console's URL (CORS) and at least one AI key (`ANTHROPIC_API_KEY`, `XAI_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY` or `GROQ_API_KEY`) for the assistant. `XAI_API_KEY` calls xAI Grok (`grok-4.7` at `https://api.x.ai/v1`), which is not the Groq client used by the procurement agent.
 
 ### Reset the demo
 

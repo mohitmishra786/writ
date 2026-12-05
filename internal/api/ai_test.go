@@ -5,6 +5,53 @@ import (
 	"testing"
 )
 
+func TestXAIRouteUsesDocsDefaults(t *testing.T) {
+	for _, name := range []string{
+		"ANTHROPIC_API_KEY", "GEMINI_API_KEY", "NVIDIA_API_KEY", "GROQ_API_KEY",
+		"XAI_BASE_URL", "STUDIO_AI_XAI_MODELS",
+	} {
+		t.Setenv(name, "")
+	}
+	t.Setenv("XAI_API_KEY", "xai-test")
+
+	routes := aiRoutes()
+	if len(routes) != 1 {
+		t.Fatalf("got %d routes, want only xai: %+v", len(routes), routes)
+	}
+	rt := routes[0]
+	if rt.provider != "xai" || rt.base != "https://api.x.ai/v1" || rt.model != "grok-4.7" || !rt.chat || rt.key != "xai-test" {
+		t.Fatalf("route = %+v", rt)
+	}
+}
+
+func TestXAIRouteSitsAfterClaude(t *testing.T) {
+	t.Setenv("ANTHROPIC_API_KEY", "anth")
+	t.Setenv("STUDIO_AI_ANTHROPIC_MODELS", "claude-haiku-5-5")
+	t.Setenv("XAI_API_KEY", "xai-test")
+	t.Setenv("XAI_BASE_URL", "https://api.x.ai/v1")
+	t.Setenv("STUDIO_AI_XAI_MODELS", "grok-4.7")
+	t.Setenv("GEMINI_API_KEY", "gem")
+	t.Setenv("STUDIO_AI_GEMINI_MODELS", "gemini-3.8-flash")
+	t.Setenv("NVIDIA_API_KEY", "")
+	t.Setenv("GROQ_API_KEY", "groq-test")
+	t.Setenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+	t.Setenv("STUDIO_AI_GROQ_MODELS", "openai/gpt-oss-20b")
+
+	var names []string
+	for _, rt := range aiRoutes() {
+		names = append(names, rt.provider)
+	}
+	want := []string{"anthropic", "xai", "gemini", "groq"}
+	if len(names) != len(want) {
+		t.Fatalf("providers = %v, want %v", names, want)
+	}
+	for i := range want {
+		if names[i] != want[i] {
+			t.Fatalf("providers = %v, want %v", names, want)
+		}
+	}
+}
+
 func TestResponsesToChat(t *testing.T) {
 	var req map[string]any
 	if err := json.Unmarshal([]byte(`{
